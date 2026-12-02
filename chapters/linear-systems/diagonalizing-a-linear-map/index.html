@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Predict which arrows stay on their lines. Use two eigenvectors as new axes and read the diagonal matrix one column at a time.">
+  <meta name="theme-color" content="#624298">
+  <title>Eigenvectors as coordinate axes · AMATH 351 Lab</title>
+  <link rel="canonical" href="https://shzhang3.github.io/amath351-lab/chapters/linear-systems/diagonalizing-a-linear-map/">
+  <link rel="stylesheet" href="../../../assets/lab.css">
+</head>
+<body>
+  <a class="site-skip" href="#main-content">Skip to content</a>
+  <div class="site-wrap">
+    <header class="site-header">
+      <a class="site-brand" href="../../../"><span class="site-brand-mark" aria-hidden="true">y′</span>AMATH 351 / Lab</a>
+      <nav aria-label="Main navigation"><a href="../../../">Chapters</a><a href="https://shzhang3.github.io/#teaching">Teaching</a><a href="https://github.com/shzhang3/amath351-lab" target="_blank" rel="noopener">GitHub ↗</a></nav>
+    </header>
+<nav class="site-breadcrumbs" aria-label="Breadcrumb"><a href="../../../">All chapters</a><span aria-hidden="true">/</span><a href="../">Chapter 03: Linear systems</a><span aria-hidden="true">/</span><span aria-current="page">Eigenvectors as coordinate axes</span></nav>
+    <main id="main-content" tabindex="-1"><noscript>Enable JavaScript to use the interactive plots. Explanations and navigation remain available.</noscript><section class="lab-intro">
+  <div class="site-kicker">Section 5.2 · Eigenvalues and eigenvectors</div>
+  <h1>Eigenvectors as coordinate axes</h1>
+  <p>Follow three arrows through the same matrix. Which arrows stay on their original lines?</p>
+</section>
+<div id="amath351-diagonalizing" class="lab-interactive">
+  <style>
+    #amath351-diagonalizing {
+      display: grid;
+      gap: .7rem;
+      max-width: 62rem;
+      font-size: 1.1rem;
+    }
+    #amath351-diagonalizing .map-header { gap: 1.1rem; }
+    #amath351-diagonalizing .map-header h2 { margin: 0; }
+    #amath351-diagonalizing math { font-size: 1.4rem; }
+    #amath351-diagonalizing .map-picture { display: block; width: 100%; }
+    #amath351-diagonalizing .map-axis { stroke: var(--site-line); stroke-width: 1; }
+    #amath351-diagonalizing .map-guide {
+      stroke: var(--site-muted);
+      stroke-width: 1.4;
+      stroke-dasharray: 6 6;
+    }
+    #amath351-diagonalizing .map-unit-grid { stroke: var(--site-line); stroke-width: 1; }
+    #amath351-diagonalizing .map-input { color: light-dark(#1867b4, #86c3ff); }
+    #amath351-diagonalizing .map-image { color: var(--site-orange); }
+    #amath351-diagonalizing .map-annotation {
+      fill: var(--site-ink);
+      stroke: var(--site-paper);
+      stroke-width: 4;
+      paint-order: stroke fill;
+      stroke-linejoin: round;
+    }
+    #amath351-diagonalizing .map-axis-text { fill: var(--site-muted); font-size: .875rem; }
+    #amath351-diagonalizing .map-caption { margin: 0; min-height: 2.8em; }
+    #amath351-diagonalizing .lab-controls { margin: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      #amath351-diagonalizing .map-reveal { animation: amath351DrawMapImage .36s ease-out; }
+    }
+    @keyframes amath351DrawMapImage {
+      from { transform: scale(.03); }
+      to { transform: scale(1); }
+    }
+  </style>
+  <div class="lab-row map-header">
+    <h2 data-heading>A horizontal arrow</h2>
+    <math data-matrix aria-label="Matrix A has rows 3, 4 and 3, 2">
+      <mi data-matrix-name>A</mi><mo>=</mo>
+      <mrow>
+        <mo>(</mo>
+        <mtable columnspacing=".65em" rowspacing=".12em">
+          <mtr><mtd><mn>3</mn></mtd><mtd><mn>4</mn></mtd></mtr>
+          <mtr><mtd><mn>3</mn></mtd><mtd><mn>2</mn></mtd></mtr>
+        </mtable>
+        <mo>)</mo>
+      </mrow>
+    </math>
+  </div>
+  <svg class="map-picture" role="img" aria-labelledby="amath351-map-title amath351-map-description">
+    <title id="amath351-map-title">One application of a linear map</title>
+    <desc id="amath351-map-description"></desc>
+    <g data-graph></g>
+  </svg>
+  <p class="map-caption" data-caption aria-live="polite" aria-atomic="true"></p>
+  <div class="lab-controls">
+    <button class="lab-button lab-primary" type="button" data-next>Apply A</button>
+    <button class="lab-button" type="button" data-back disabled>Back</button>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById("amath351-diagonalizing");
+  const find = selector => root.querySelector(selector);
+  const svg = find(".map-picture");
+  const graph = find("[data-graph]");
+  const description = find("desc");
+  const matrix = find("[data-matrix]");
+  const cells = [...matrix.querySelectorAll("mn")];
+  const next = find("[data-next]");
+  const back = find("[data-back]");
+  const v1 = [4, 3], v2 = [1, -1];
+  const examples = [
+    {
+      title: "A horizontal arrow", vector: [1, 0], bounds: [-1.2, 4.5, -1.1, 4.1],
+      question: "After multiplying by A, will the arrow still lie on the dashed line?",
+      result: "The new arrow leaves the horizontal line.",
+      next: "Try (4, 3)"
+    },
+    {
+      title: "Try the direction (4, 3)", vector: v1, bounds: [-4, 29, -3.7, 22],
+      question: "Will this arrow stay on its line when we apply A?",
+      result: "Same line, six times as long. This makes v an eigenvector with eigenvalue 6.",
+      next: "Try (1, −1)"
+    },
+    {
+      title: "Try the direction (1, −1)", vector: v2, bounds: [-1.8, 1.8, -1.7, 1.7],
+      question: "Will it stay on the line? Which way will it point?",
+      result: "Same line, same length, opposite direction. This eigenvector has eigenvalue −1.",
+      next: "Use these two directions as axes"
+    }
+  ];
+  const columns = [
+    { entries: ["?", "?", "?", "?"], speech: "Both columns are still hidden.",
+      caption: "One step is v₁ = (4, 3) on the first axis and v₂ = (1, −1) on the second.",
+      next: "Show column 1" },
+    { entries: ["6", "?", "0", "?"], speech: "The first column is 6, 0.",
+      caption: "Av₁ takes 6 steps along v₁ and 0 along v₂. Column 1 is (6, 0).",
+      next: "Show column 2" },
+    { entries: ["6", "0", "0", "−1"], speech: "The columns are 6, 0 and 0, minus 1.",
+      caption: "Av₂ takes 0 steps along v₁ and one backward step along v₂. Column 2 is (0, −1).",
+      next: "Start again" }
+  ];
+  const basisStage = 2 * examples.length;
+  const lastStage = basisStage + columns.length - 1;
+  const storageKey = "amath351-section52-diagonalizing-stage-v1";
+  const origin = [0, 0];
+  let stage = 0;
+  let lastWidth = 0;
+
+  function signed(value) {
+    return String(value).replace("-", "−");
+  }
+  function pair(point) {
+    return "(" + point.map(signed).join(", ") + ")";
+  }
+  function applyA([x, y]) {
+    return [3*x + 4*y, 3*x + 2*y];
+  }
+  function add(parent, type, attrs = {}, content) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", type);
+    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+    if (content !== undefined) node.textContent = content;
+    parent.append(node);
+    return node;
+  }
+  function line(parent, [x1, y1], [x2, y2], attrs) {
+    add(parent, "line", { x1, y1, x2, y2, ...attrs });
+  }
+  function plotFor(width, bounds) {
+    const height = Math.max(235, Math.min(312, Math.round(width*.60)));
+    svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+    svg.setAttribute("height", height);
+    const [xmin, xmax, ymin, ymax] = bounds;
+    const left = 16, right = width-16, top = 16, bottom = height-18;
+    const scale = Math.min((right-left)/(xmax-xmin), (bottom-top)/(ymax-ymin));
+    const cx = (left+right - (xmin+xmax)*scale)/2;
+    const cy = (top+bottom + (ymin+ymax)*scale)/2;
+    return { width, height, left, right, top, bottom, scale,
+      xy: ([x, y]) => [cx + x*scale, cy - y*scale] };
+  }
+
+  function label(plot, point, text, dx, dy, anchor = "start", className = "map-annotation") {
+    const [px, py] = plot.xy(point);
+    const x = px+dx, y = py+dy;
+    const node = add(graph, "text", { x, y, class: className, "text-anchor": anchor }, text);
+    const box = node.getBBox();
+    const adjust = (start, length, extent) => Math.max(0, 4-start) - Math.max(0, start+length+4-extent);
+    node.setAttribute("x", x + adjust(box.x, box.width, plot.width));
+    node.setAttribute("y", y + adjust(box.y, box.height, plot.height));
+  }
+
+  // Clip a line parallel to a given vector to the visible plotting rectangle.
+  function guide(plot, base, direction, className) {
+    const [bx, by] = plot.xy(base);
+    const dx = direction[0]*plot.scale, dy = -direction[1]*plot.scale;
+    let lo = -Infinity, hi = Infinity;
+    for (const [p, d, min, max] of [[bx,dx,plot.left,plot.right], [by,dy,plot.top,plot.bottom]]) {
+      if (d === 0) {
+        if (p < min || p > max) return;
+      } else {
+        const t1 = (min-p)/d, t2 = (max-p)/d;
+        lo = Math.max(lo, Math.min(t1,t2));
+        hi = Math.min(hi, Math.max(t1,t2));
+      }
+    }
+    if (lo < hi) line(graph, [bx+lo*dx, by+lo*dy], [bx+hi*dx, by+hi*dy], { class: className });
+  }
+
+  function arrow(plot, point, kind, reveal = false) {
+    const start = plot.xy(origin), end = plot.xy(point);
+    const g = add(graph, "g", { class: "map-" + kind + (reveal ? " map-reveal" : "") });
+    if (reveal) g.style.transformOrigin = start[0] + "px " + start[1] + "px";
+    const dx = end[0]-start[0], dy = end[1]-start[1];
+    const length = Math.hypot(dx,dy), ux = dx/length, uy = dy/length;
+    const head = Math.min(kind === "image" ? 13 : 10, length*.34);
+    const foot = [end[0]-ux*head, end[1]-uy*head];
+    const side = [uy*head*.44, -ux*head*.44];
+    const headPoints = [[foot[0]+side[0],foot[1]+side[1]], end,
+      [foot[0]-side[0],foot[1]-side[1]]].map(p => p.join(",")).join(" ");
+    if (kind === "image") {
+      line(g, start, [foot[0]+ux, foot[1]+uy], { stroke: "currentColor", "stroke-width": 5.4 });
+      add(g, "polygon", { points: headPoints, fill: "currentColor" });
+    } else {
+      line(g, start, end, { stroke: "currentColor", "stroke-width": 2.8 });
+      add(g, "polyline", { points: headPoints, fill: "none", stroke: "currentColor",
+        "stroke-width": 2.8, "stroke-linecap": "round", "stroke-linejoin": "round" });
+    }
+  }
+  function markOrigin(plot) {
+    const [cx,cy] = plot.xy(origin);
+    add(graph, "circle", { cx,cy,r:2.8,fill:"var(--site-ink)" });
+    label(plot, origin, "0", -7, 15, "end", "map-axis-text");
+  }
+  function markCopies(plot, vector, copies) {
+    const length = Math.hypot(...vector);
+    const nx = 7.5*vector[1]/length, ny = 7.5*vector[0]/length;
+    for (let k = 1; k < copies; k++) {
+      const [x,y] = plot.xy([k*vector[0], k*vector[1]]);
+      line(graph, [x-nx,y-ny], [x+nx,y+ny],
+        {class:"map-image",stroke:"currentColor","stroke-width":2});
+    }
+  }
+  function drawExample(width, index, revealed, animate) {
+    const example = examples[index], v = example.vector, av = applyA(v);
+    const plot = plotFor(width, example.bounds);
+    const [cx,cy] = plot.xy(origin);
+    if (index !== 0) line(graph, [plot.left,cy], [plot.right,cy], {class:"map-axis"});
+    line(graph, [cx,plot.top], [cx,plot.bottom], {class:"map-axis"});
+    guide(plot, origin, v, "map-guide");
+    add(graph, "text", {x:plot.right, y:cy-7, "text-anchor":"end", class:"map-axis-text"}, "x₁");
+    add(graph, "text", {x:cx-7, y:plot.top+9, "text-anchor":"end", class:"map-axis-text"}, "x₂");
+    if (revealed) arrow(plot, av, "image", animate);
+    if (index === 1 && revealed) markCopies(plot, v, 6);
+    arrow(plot, v, "input");
+    markOrigin(plot);
+    label(plot, v, "v = " + pair(v), 8, 19);
+    if (revealed) {
+      const anchor = index === 2 ? "start" : "end";
+      label(plot, av, "Av = " + pair(av), index === 2 ? -2 : 0, -12, anchor);
+    }
+    description.textContent = "The starting arrow goes from the origin to " + pair(v)
+      + ". A dashed line passes through both points."
+      + (revealed ? " Its image runs from the origin to " + pair(av) + "." : "");
+  }
+
+  function drawBasis(width, count, animate) {
+    const plot = plotFor(width, count === 1 ? examples[1].bounds : [-2.1,5.9,-2.35,4.05]);
+    if (count === 0) {
+      for (const b of [-2,-1,1,2]) guide(plot, [b*v2[0], b*v2[1]], v1, "map-unit-grid");
+      for (const a of [-1,1]) guide(plot, [a*v1[0], a*v1[1]], v2, "map-unit-grid");
+    }
+    guide(plot, origin, v1, "map-guide");
+    guide(plot, origin, v2, "map-guide");
+    if (count === 1) {
+      arrow(plot, applyA(v1), "image", animate);
+      markCopies(plot, v1, 6);
+    }
+    if (count === 2) arrow(plot, applyA(v2), "image", animate);
+    arrow(plot, v1, "input");
+    arrow(plot, v2, "input");
+    markOrigin(plot);
+    label(plot, v1, count === 0 ? "One v₁ step" : "v₁", 3, -13, "end");
+    label(plot, v2, count === 0 ? "One v₂ step" : "v₂", 9, 15);
+    if (count === 1) label(plot, applyA(v1), "Av₁ = 6v₁", 0, -12, "end");
+    if (count === 2) label(plot, applyA(v2), "Av₂ = −v₂", -3, -13, "middle");
+    description.textContent = "The slanted axes follow the eigenvectors (4, 3) and (1, minus 1). "
+      + "The two unit arrows are marked. " + columns[count].speech;
+  }
+  function draw(animate = false) {
+    const width = Math.round(svg.getBoundingClientRect().width);
+    if (width < 20) return;
+    lastWidth = width;
+    graph.replaceChildren();
+    if (stage < basisStage) drawExample(width, Math.floor(stage/2), stage % 2 === 1, animate);
+    else drawBasis(width, stage-basisStage, animate);
+  }
+
+  function render(animate = false) {
+    const isBasis = stage >= basisStage;
+    let title, caption, action, entries, matrixDescription;
+    if (isBasis) {
+      const part = columns[stage-basisStage];
+      title = stage === lastStage ? "The same map is diagonal in these axes" : "Use the two eigenvectors as axes";
+      caption = part.caption;
+      action = part.next;
+      entries = part.entries;
+      matrixDescription = "D, the matrix in the eigenvector basis. " + part.speech;
+    } else {
+      const example = examples[Math.floor(stage/2)], revealed = stage % 2 === 1;
+      title = example.title;
+      caption = revealed ? example.result : example.question;
+      action = revealed ? example.next : "Apply A";
+      entries = ["3", "4", "3", "2"];
+      matrixDescription = "Matrix A has rows 3, 4 and 3, 2.";
+    }
+    find("[data-heading]").textContent = title;
+    find("[data-matrix-name]").textContent = isBasis ? "D" : "A";
+    cells.forEach((cell,i) => { cell.textContent = entries[i]; });
+    matrix.setAttribute("aria-label", matrixDescription);
+    find("[data-caption]").textContent = caption;
+    next.textContent = action;
+    back.disabled = stage === 0;
+    draw(animate);
+  }
+
+  function setStage(nextStage) {
+    const animate = nextStage > stage;
+    stage = nextStage;
+    render(animate);
+    try { localStorage.setItem(storageKey, String(stage)); } catch {}
+  }
+  next.addEventListener("click", () => setStage(stage === lastStage ? 0 : stage+1));
+  back.addEventListener("click", () => { if (stage > 0) setStage(stage-1); });
+  try {
+    const saved = Number(localStorage.getItem(storageKey));
+    if (Number.isInteger(saved) && saved >= 0 && saved <= lastStage) stage = saved;
+  } catch {}
+  render();
+  new ResizeObserver(() => {
+    if (Math.round(svg.getBoundingClientRect().width) !== lastWidth) draw();
+  }).observe(svg);
+})();
+</script>
+</main>
+<nav class="site-example-nav" aria-label="Example navigation"><a href="../first-order-systems/"><small>Previous example</small>← From a scalar ODE to a system</a><a class="site-all-examples" href="../">All chapter examples</a><span></span></nav>
+    <footer class="site-footer"><span>University of Washington · Autumn 2026</span><div><a href="https://shzhang3.github.io/#teaching">Shiheng Zhang · Teaching</a><a href="https://github.com/shzhang3/amath351-lab" target="_blank" rel="noopener">Contribute on GitHub ↗</a></div></footer>
+  </div>
+
+</body>
+</html>

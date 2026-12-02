@@ -48,6 +48,7 @@
     "examples": [
       {"slug": "first-order-systems", "title": "From a scalar ODE to a system", "description": "Build a first-order system one equation at a time, then see what each matrix row contributes to the system.", "section": "Section 4.1 · First-order systems", "label": "x‴ − 2x″ + x′ = 1 + teᵗ", "source": "first-order-systems.html"},
       {"slug": "coupled-motion", "title": "Two variables, one motion", "description": "Rewrite an oscillator as a first-order system and track its state in the plane.", "section": "Sections 4.1–4.2"},
+      {"slug": "diagonalizing-a-linear-map", "title": "Eigenvectors as coordinate axes", "description": "Predict which arrows stay on their lines. Use two eigenvectors as new axes and read the diagonal matrix one column at a time.", "section": "Section 5.2 · Eigenvalues and eigenvectors", "label": "Av = λv", "source": "diagonalizing-a-linear-map.html"},
       {"slug": "eigendirections", "title": "Follow an eigendirection", "description": "Connect matrix action, eigenvectors, and the growth or decay of a solution.", "section": "Sections 5.1–5.2"},
       {"slug": "phase-plane", "title": "Read the phase portrait", "description": "Compare nodes, saddles, spirals, and centers through their trajectories.", "section": "Section 5.3"},
       {"slug": "repeated-eigenvalues", "title": "Same eigenvalues, different motion", "description": "See how an incomplete set of eigenvectors changes the geometry of a flow.", "section": "Section 5.5"},
